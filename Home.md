@@ -1,10 +1,9 @@
 <p align="right">
-  <img src=".github/images/indonesia.png" height="23px">
+  <img src="https://github.com/7TogkID/gaman/blob/main/.github/images/indonesia.png?raw=true" height="23px">
 </p>
-
 <p align="center">
-  <a href="https://github.com/PowerEssentials">
-    <img src=".github/images/gaman.png" width="25%">
+  <a href="https://github.com/7TogkID/gaman">
+    <img src="https://raw.githubusercontent.com/7TogkID/gaman/refs/heads/main/.github/images/gaman.png" width="25%">
   </a>
 </p>
 
