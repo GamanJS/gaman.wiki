@@ -15,17 +15,17 @@ Global middleware is defined using the `all` property in a Block. It applies to 
 #### Example:
 
 ```ts
-import { defineBlock } from "gaman";
+import { defineBlock, Response, Logger } from "gaman";
 
 export default defineBlock({
   path: "/user",
   all: (ctx) => {
-    console.log("Global middleware triggered");
+    Logger.log("Global middleware triggered");
     // Do not return a response to allow the request to proceed to the next handler.
   },
   routes: {
     "/info": (ctx) => {
-      return Response.json({ message: "User Info" });
+       Response.json({ message: "User Info" });
     },
   },
 });
@@ -44,7 +44,7 @@ Middleware targeting a specific path is defined using `"/*"` at the end of the p
 ```ts
 routes: {
   "/user/*": (ctx) => {
-    console.log("Middleware for all /user/* routes");
+    Logger.log("Middleware for all /user/* routes");
   },
 };
 ```
@@ -57,10 +57,69 @@ Middleware can also be scoped to specific HTTP methods within a path.
 routes: {
   "/user/*": {
     POST: (ctx) => {
-      console.log("Middleware for POST requests to /user/*");
+      Logger.log("Middleware for POST requests to /user/*");
     },
   },
 };
+```
+
+---
+
+### Using the `includes` Property
+
+Middleware can also be included directly using the `includes` property. This allows adding multiple middleware functions in a concise way.
+
+#### Example with Predefined Middleware
+
+```ts
+import { defineBlock, Response, cors } from "gaman";
+
+export default defineBlock({
+  path: "/api",
+  includes: [
+    cors({
+      origin: '*',
+    }),
+  ],
+  routes: {
+    "/data": (ctx) => {
+      return Response.json({ message: "API Data" });
+    },
+  },
+});
+```
+
+#### Example with Custom Middleware
+
+Create a custom middleware:
+
+```ts
+// user.middleware.ts
+import { defineMiddleware, next, Logger } from "gaman";
+
+export default defineMiddleware((ctx) => {
+  Logger.log("Custom middleware executed");
+  return next();
+});
+```
+
+Use the custom middleware:
+
+```ts
+import { Response } from "gaman"
+import userMiddleware from "./user.middleware";
+
+export default defineBlock({
+  path: "/user",
+  includes: [
+    userMiddleware(),
+  ],
+  routes: {
+    "/profile": (ctx) => {
+      return Response.json({ message: "User Profile" });
+    },
+  },
+});
 ```
 
 ---
@@ -71,7 +130,7 @@ routes: {
 
    ```ts
    all: (ctx) => {
-     console.log("Global middleware executed");
+     Logger.log("Global middleware executed");
      return; // Explicitly allow continuation
    },
    ```
@@ -93,20 +152,24 @@ routes: {
 ### Block with Middleware
 
 ```ts
-import { defineBlock } from "gaman";
+import { defineBlock, cors, Logger, Response } from "gaman";
+import userMiddleware from "./user.middleware";
 
 export default defineBlock({
   path: "/api",
-  all: (ctx) => {
-    console.log("Global middleware for all /api routes");
-  },
+  includes: [
+    cors({
+      origin: '*',
+    }),
+    userMiddleware(),
+  ],
   routes: {
     "/user/*": {
       POST: (ctx) => {
-        console.log("POST middleware for /user/*");
+        Logger.log("POST middleware for /user/*");
       },
       GET: (ctx) => {
-        console.log("GET middleware for /user/*");
+        Logger.log("GET middleware for /user/*");
       },
     },
     "/user": {
@@ -122,13 +185,13 @@ export default defineBlock({
 
 1. A request to `POST /api/user/123` will:
 
-   * Trigger the global middleware in `all`.
+   * Trigger the middleware in `includes` (e.g., `cors` and `userMiddleware`).
    * Trigger the `POST` middleware for `/user/*`.
    * Proceed to the route handler if no response is returned by the middleware.
 
 2. A request to `GET /api/user` will:
 
-   * Trigger the global middleware in `all`.
+   * Trigger the middleware in `includes` (e.g., `cors` and `userMiddleware`).
    * Skip the `/user/*` middleware since the path does not match.
    * Execute the `GET` handler for `/user`.
 
@@ -145,6 +208,8 @@ export default defineBlock({
 ## Additional Notes
 
 * Middleware runs sequentially, and order matters.
+* The `includes` property provides flexibility for global middleware.
+* Path-based middleware now supports patterns like `"/*"`, `"*"`, `"*/user"`, or `"/user/*"`.
 * Ensure that middleware does not inadvertently block further processing unless intended.
 
 For more advanced examples, refer to the GamanJS documentation or use cases.
