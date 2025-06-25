@@ -1,10 +1,10 @@
 <p align="right">
-  <img src=".github/images/indonesia.png" height="23px">
+  <img src="https://github.com/7TogkID/gaman/blob/main/.github/images/indonesia.png?raw=true" height="23px">
 </p>
 
 <p align="center">
   <a href="https://github.com/7TogkID/gaman">
-    <img src=".github/images/gaman.png" width="25%">
+    <img src="https://github.com/7TogkID/gaman/blob/main/.github/images/gaman.png?raw=true" width="25%">
   </a>
 </p>
 
