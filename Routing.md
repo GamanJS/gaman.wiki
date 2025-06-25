@@ -15,7 +15,7 @@ Routes in GamanJS are specified within the `routes` property of a Block. They su
 Here is an example of defining routes directly within a Block using the tree structure:
 
 ```ts
-import { defineBlock } from "gaman";
+import { defineBlock, Response } from "gaman";
 
 export default defineBlock({
   routes: {
@@ -57,7 +57,7 @@ When the route tree becomes too large or complex, you can use the `defineTree` f
 Define a tree in a separate file (e.g., `userDetail.tree.ts`).
 
 ```ts
-import { defineTree } from "gaman";
+import { defineTree, Response } from "gaman";
 
 export default defineTree({
   ALL: (ctx) => {
